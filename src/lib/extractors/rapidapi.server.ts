@@ -1,9 +1,11 @@
-// نقطة الربط الوحيدة مع مزوّد الاستخراج الخارجي.
+// نقطة الربط الوحيدة مع مزوّدي الاستخراج على RapidAPI.
 // ─────────────────────────────────────────────────────────────
 // مكان وضع المفتاح: يُحفظ المفتاح باسم RAPIDAPI_KEY في أسرار المشروع
-// (وليس داخل الكود). كل وحدات المنصات تستدعي rapidApiGet من هنا فقط،
+// (وليس داخل الكود). كل وحدات المنصات تستدعي الدوال من هنا فقط،
 // لذلك تغيير المزوّد لاحقاً يتم من هذا الملف ومن ثوابت المضيف في كل وحدة.
 // ─────────────────────────────────────────────────────────────
+
+import type { DownloadLink } from "../platforms";
 
 export class ExtractionError extends Error {
   status: number;
@@ -25,11 +27,13 @@ export function getRapidApiKey(): string {
   return key;
 }
 
+export type RapidAttempt = { path: string; query?: Record<string, string> };
+
 /** طلب GET موحّد إلى أي مضيف على RapidAPI مع ترويسات المصادقة. */
 export async function rapidApiGet<T = unknown>(
   host: string,
   path: string,
-  query: Record<string, string>,
+  query: Record<string, string> = {},
 ): Promise<T> {
   const url = new URL(`https://${host}${path}`);
   for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
@@ -53,17 +57,62 @@ export async function rapidApiGet<T = unknown>(
 
   if (!response.ok) {
     const body = await response.text();
-    console.error(`خطأ من ${host} [${response.status}]: ${body}`);
-    if (response.status === 401 || response.status === 403) {
-      throw new ExtractionError("مفتاح خدمة الاستخراج غير صالح أو غير مشترك بهذه الخدمة.", 502);
-    }
-    if (response.status === 429) {
-      throw new ExtractionError("تم تجاوز حد الاستخدام المسموح، جرّب بعد قليل.", 429);
-    }
-    throw new ExtractionError("تعذر جلب بيانات الفيديو من المصدر.", 502);
+    console.error(`خطأ من ${host} [${response.status}] ${url.pathname}: ${body.slice(0, 400)}`);
+    throw new ExtractionError(mapStatusMessage(response.status, host), statusOf(response.status));
   }
 
-  return (await response.json()) as T;
+  const text = await response.text();
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    console.error(`رد غير JSON من ${host}: ${text.slice(0, 300)}`);
+    throw new ExtractionError("رد غير مفهوم من خدمة الاستخراج.", 502);
+  }
+}
+
+function statusOf(status: number): number {
+  if (status === 401 || status === 403) return 502;
+  if (status === 429) return 429;
+  return 502;
+}
+
+function mapStatusMessage(status: number, host: string): string {
+  if (status === 401 || status === 403) {
+    return `مفتاح RapidAPI غير مشترك في خدمة «${host}». افتح صفحة الخدمة على RapidAPI واضغط Subscribe (الباقة المجانية تكفي).`;
+  }
+  if (status === 429) return "تم تجاوز حد الاستخدام المسموح، جرّب بعد قليل.";
+  if (status === 404) return "لم يتم العثور على الفيديو، تأكد أن الرابط عام وصحيح.";
+  return "تعذر جلب بيانات الفيديو من المصدر.";
+}
+
+/**
+ * يجرّب عدة مسارات على نفس المضيف ويعيد أول رد ناجح.
+ * مفيد لأن مزوّدي RapidAPI يختلفون في أسماء المسارات.
+ */
+export async function rapidApiTry<T = unknown>(
+  host: string,
+  attempts: RapidAttempt[],
+): Promise<T> {
+  let lastError: unknown;
+  for (const attempt of attempts) {
+    try {
+      return await rapidApiGet<T>(host, attempt.path, attempt.query ?? {});
+    } catch (error) {
+      lastError = error;
+      // مفتاح غير مشترك أو تجاوز الحد: لا فائدة من تجربة بقية المسارات.
+      const status = (error as ExtractionError)?.status;
+      if (status === 429 || status === 503) throw error;
+      if (
+        error instanceof ExtractionError &&
+        error.message.includes("Subscribe")
+      ) {
+        throw error;
+      }
+    }
+  }
+  throw lastError instanceof Error
+    ? lastError
+    : new ExtractionError("تعذر جلب بيانات الفيديو من المصدر.", 502);
 }
 
 /** أدوات مساعدة صغيرة للتعامل مع ردود المزوّدين غير الموحّدة. */
@@ -72,4 +121,116 @@ export function firstString(...values: unknown[]): string | undefined {
     if (typeof value === "string" && value.trim().length > 0) return value;
   }
   return undefined;
+}
+
+// ─────────────────────────────────────────────────────────────
+// محلّل عام: يمشي داخل أي رد JSON ويلتقط روابط الوسائط والعنوان والصورة.
+// هذا يجعل الموقع يعمل مع أي مزوّد تقريباً دون تعديل الكود.
+// ─────────────────────────────────────────────────────────────
+
+const MEDIA_KEYS = [
+  "url",
+  "link",
+  "download",
+  "download_url",
+  "downloadurl",
+  "play",
+  "hdplay",
+  "play_url",
+  "video",
+  "video_url",
+  "videourl",
+  "src",
+  "file",
+  "media",
+  "audio",
+  "audio_url",
+  "mp4",
+  "hd",
+  "sd",
+];
+
+const THUMB_KEYS = ["thumbnail", "thumb", "cover", "origin_cover", "picture", "image", "poster"];
+const TITLE_KEYS = ["title", "caption", "desc", "description", "text", "name"];
+const QUALITY_KEYS = ["quality", "resolution", "label", "height", "type", "format_id", "bitrate"];
+
+function isHttp(value: unknown): value is string {
+  return typeof value === "string" && /^https?:\/\//i.test(value.trim());
+}
+
+function looksLikeMedia(key: string, value: string): boolean {
+  const k = key.toLowerCase();
+  if (THUMB_KEYS.some((t) => k.includes(t))) return false;
+  if (/\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(value)) return false;
+  if (MEDIA_KEYS.some((m) => k === m || k.includes(m))) return true;
+  return /\.(mp4|m4a|mp3|webm|mov)(\?|$)/i.test(value);
+}
+
+function guessFormat(key: string, value: string): string {
+  const hay = `${key} ${value}`.toLowerCase();
+  if (/(mp3|m4a|audio|music)/.test(hay)) return "mp3";
+  if (/\.webm/.test(hay)) return "webm";
+  return "mp4";
+}
+
+function guessQuality(key: string, siblings: Record<string, unknown>): string {
+  for (const qk of QUALITY_KEYS) {
+    const raw = siblings[qk];
+    if (typeof raw === "string" && raw.trim()) return raw.trim();
+    if (typeof raw === "number" && raw > 0) {
+      return qk === "bitrate" ? `${Math.round(raw / 1000)} كيلوبت` : `${raw}p`;
+    }
+  }
+  const k = key.toLowerCase();
+  if (k.includes("hd")) return "جودة عالية";
+  if (k.includes("sd") || k.includes("low")) return "جودة عادية";
+  if (/(mp3|audio|music)/.test(k)) return "الصوت فقط";
+  return "تحميل";
+}
+
+/** يوحّد أي رد مهما كان شكله إلى روابط + عنوان + صورة. */
+export function parseAnyVideoResponse(payload: unknown): {
+  links: DownloadLink[];
+  title?: string;
+  thumbnail?: string;
+} {
+  const links: DownloadLink[] = [];
+  const seen = new Set<string>();
+  let title: string | undefined;
+  let thumbnail: string | undefined;
+
+  const walk = (node: unknown, depth: number) => {
+    if (depth > 8 || node === null || typeof node !== "object") return;
+    if (Array.isArray(node)) {
+      for (const item of node) walk(item, depth + 1);
+      return;
+    }
+    const obj = node as Record<string, unknown>;
+    for (const [key, value] of Object.entries(obj)) {
+      const k = key.toLowerCase();
+      if (typeof value === "string") {
+        if (!title && TITLE_KEYS.includes(k) && value.trim()) title = value.trim();
+        if (!thumbnail && THUMB_KEYS.some((t) => k.includes(t)) && isHttp(value)) {
+          thumbnail = value;
+        }
+        if (isHttp(value) && looksLikeMedia(key, value)) {
+          const clean = value.trim();
+          // نتجاهل روابط العلامة المائية في تيك توك.
+          if (k.includes("wmplay") || k.includes("watermark")) continue;
+          if (seen.has(clean)) continue;
+          seen.add(clean);
+          links.push({
+            quality: guessQuality(key, obj),
+            format: guessFormat(key, clean),
+            url: clean,
+          });
+        }
+      } else {
+        walk(value, depth + 1);
+      }
+    }
+  };
+
+  walk(payload, 0);
+  return { links, title, thumbnail };
 }
