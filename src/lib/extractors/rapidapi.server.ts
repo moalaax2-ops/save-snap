@@ -44,6 +44,8 @@ export async function rapidApiGet<T = unknown>(
   let response: Response;
   try {
     response = await fetch(url, {
+      // مهلة قصوى حتى لا يعلق الطلب إن تأخر المزوّد.
+      signal: AbortSignal.timeout(25000),
       headers: {
         "x-rapidapi-key": apiKey,
         "x-rapidapi-host": host,
@@ -52,7 +54,7 @@ export async function rapidApiGet<T = unknown>(
     });
   } catch (error) {
     console.error(`فشل الاتصال بمزوّد الاستخراج ${host}:`, error);
-    throw new ExtractionError("تعذر الاتصال بخدمة الاستخراج، حاول مرة أخرى.", 504);
+    throw new ExtractionError("تأخرت خدمة الاستخراج في الرد، حاول مرة أخرى.", 504);
   }
 
   if (!response.ok) {
@@ -191,8 +193,8 @@ function guessQuality(key: string, siblings: Record<string, unknown>): string {
 /** يوحّد أي رد مهما كان شكله إلى روابط + عنوان + صورة. */
 export function parseAnyVideoResponse(payload: unknown): {
   links: DownloadLink[];
-  title?: string;
-  thumbnail?: string;
+  title: string | undefined;
+  thumbnail: string | undefined;
 } {
   const links: DownloadLink[] = [];
   const seen = new Set<string>();
