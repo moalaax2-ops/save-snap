@@ -191,8 +191,8 @@ function guessQuality(key: string, siblings: Record<string, unknown>): string {
 /** يوحّد أي رد مهما كان شكله إلى روابط + عنوان + صورة. */
 export function parseAnyVideoResponse(payload: unknown): {
   links: DownloadLink[];
-  title?: string;
-  thumbnail?: string;
+  title: string | undefined;
+  thumbnail: string | undefined;
 } {
   const links: DownloadLink[] = [];
   const seen = new Set<string>();
