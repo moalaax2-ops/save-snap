@@ -44,6 +44,8 @@ export async function rapidApiGet<T = unknown>(
   let response: Response;
   try {
     response = await fetch(url, {
+      // مهلة قصوى حتى لا يعلق الطلب إن تأخر المزوّد.
+      signal: AbortSignal.timeout(25000),
       headers: {
         "x-rapidapi-key": apiKey,
         "x-rapidapi-host": host,
@@ -52,7 +54,7 @@ export async function rapidApiGet<T = unknown>(
     });
   } catch (error) {
     console.error(`فشل الاتصال بمزوّد الاستخراج ${host}:`, error);
-    throw new ExtractionError("تعذر الاتصال بخدمة الاستخراج، حاول مرة أخرى.", 504);
+    throw new ExtractionError("تأخرت خدمة الاستخراج في الرد، حاول مرة أخرى.", 504);
   }
 
   if (!response.ok) {
