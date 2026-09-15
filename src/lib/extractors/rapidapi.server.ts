@@ -87,6 +87,50 @@ function mapStatusMessage(status: number, host: string): string {
   return "تعذر جلب بيانات الفيديو من المصدر.";
 }
 
+/** مزوّد واحد = مضيف على RapidAPI + المسارات التي يدعمها. */
+export type Provider = {
+  host: string;
+  attempts: (url: string) => RapidAttempt[];
+};
+
+/**
+ * يجرّب قائمة مزوّدين بالترتيب ويعيد أول رد يحتوي روابط فعلية.
+ * فائدته: يكفي أن يكون المفتاح مشتركاً في خدمة واحدة من القائمة ليعمل الموقع.
+ */
+export async function extractFromProviders(
+  providers: Provider[],
+  rawUrl: string,
+): Promise<{ links: DownloadLink[]; title?: string; thumbnail?: string } | null> {
+  let sawSubscriptionIssue = false;
+
+  for (const provider of providers) {
+    for (const attempt of provider.attempts(rawUrl)) {
+      try {
+        const data = await rapidApiGet<unknown>(provider.host, attempt.path, attempt.query ?? {});
+        const parsed = parseAnyVideoResponse(data);
+        if (parsed.links.length > 0) return parsed;
+      } catch (error) {
+        const err = error as ExtractionError;
+        if (err?.status === 503) throw err; // لا يوجد مفتاح أصلاً.
+        if (err?.message?.includes("Subscribe")) {
+          sawSubscriptionIssue = true;
+          break; // لا فائدة من بقية مسارات نفس المضيف.
+        }
+      }
+    }
+  }
+
+  if (sawSubscriptionIssue) {
+    throw new ExtractionError(
+      `المفتاح غير مشترك في أي خدمة لهذه المنصة. اشترك مجاناً في إحدى هذه الخدمات على RapidAPI: ${providers
+        .map((p) => p.host.replace(".p.rapidapi.com", ""))
+        .join(" أو ")}`,
+      502,
+    );
+  }
+  return null;
+}
+
 /**
  * يجرّب عدة مسارات على نفس المضيف ويعيد أول رد ناجح.
  * مفيد لأن مزوّدي RapidAPI يختلفون في أسماء المسارات.

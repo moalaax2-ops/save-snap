@@ -1,26 +1,41 @@
 // وحدة إنستجرام: ريلز ومنشورات وستوريز (العامة فقط).
+// نجرّب عدة مزوّدين بالترتيب — يكفي الاشتراك في واحد منهم على RapidAPI.
 import type { ExtractResult } from "../platforms";
-import { ExtractionError, firstString, parseAnyVideoResponse, rapidApiTry } from "./rapidapi.server";
+import { ExtractionError, extractFromProviders, firstString, type Provider } from "./rapidapi.server";
 
-// مضيف المزوّد المشترك به — غيّره هنا إن استبدلت الخدمة.
-const HOST = "instagram-downloader-download-instagram-videos-stories1.p.rapidapi.com";
+const PROVIDERS: Provider[] = [
+  {
+    host: "instagram-downloader-download-instagram-videos-stories1.p.rapidapi.com",
+    attempts: (url) => [
+      { path: "/index", query: { url } },
+      { path: "/", query: { url } },
+    ],
+  },
+  {
+    host: "instagram-scraper-api2.p.rapidapi.com",
+    attempts: (url) => [{ path: "/v1/post_info", query: { code_or_id_or_url: url } }],
+  },
+  {
+    host: "instagram-media-downloader.p.rapidapi.com",
+    attempts: (url) => [{ path: "/rapid/post.php", query: { url } }],
+  },
+  {
+    host: "social-media-video-downloader.p.rapidapi.com",
+    attempts: (url) => [{ path: "/smvd/get/all", query: { url } }],
+  },
+];
 
 export async function extractInstagram(rawUrl: string): Promise<ExtractResult> {
-  const data = await rapidApiTry<unknown>(HOST, [
-    { path: "/index", query: { url: rawUrl } },
-    { path: "/", query: { url: rawUrl } },
-  ]);
+  const parsed = await extractFromProviders(PROVIDERS, rawUrl);
 
-  const { links, title, thumbnail } = parseAnyVideoResponse(data);
-  if (links.length === 0) {
-    console.error("رد إنستجرام بدون روابط:", JSON.stringify(data).slice(0, 500));
+  if (!parsed || parsed.links.length === 0) {
     throw new ExtractionError("تعذر جلب هذا المنشور، تأكد أن الحساب عام.", 404);
   }
 
   return {
     platform: "instagram",
-    title: firstString(title)?.slice(0, 120) ?? "منشور إنستجرام",
-    thumbnail: firstString(thumbnail) ?? "",
-    download_links: links,
+    title: firstString(parsed.title)?.slice(0, 120) ?? "منشور إنستجرام",
+    thumbnail: firstString(parsed.thumbnail) ?? "",
+    download_links: parsed.links,
   };
 }
