@@ -1,15 +1,46 @@
-// وحدة يوتيوب: فيديو بجودات متعددة + مسار صوت.
+// وحدة يوتيوب: فيديو بجودات متعددة + مسار صوت MP3.
+// نجرّب عدة مزوّدين — يكفي الاشتراك في واحد منهم على RapidAPI.
 import type { DownloadLink, ExtractResult } from "../platforms";
 import {
   ExtractionError,
+  extractFromProviders,
   firstString,
   parseAnyVideoResponse,
   rapidApiGet,
+  type Provider,
   type RapidAttempt,
 } from "./rapidapi.server";
 
-// مضيف المزوّد المشترك به — غيّره هنا إن استبدلت الخدمة.
-const HOST = "youtube-video-fast-downloader.p.rapidapi.com";
+// المزوّد الأساسي (مسارات خاصة بمعرّف الفيديو).
+const PRIMARY_HOST = "youtube-video-fast-downloader.p.rapidapi.com";
+
+// مزوّدون احتياطيون يقبلون الرابط مباشرة.
+const FALLBACK_PROVIDERS: Provider[] = [
+  {
+    host: "youtube-media-downloader.p.rapidapi.com",
+    attempts: (url) => [{ path: "/v2/video/details", query: { videoId: idOf(url) ?? url } }],
+  },
+  {
+    host: "ytstream-download-youtube-videos.p.rapidapi.com",
+    attempts: (url) => [{ path: "/dl", query: { id: idOf(url) ?? url } }],
+  },
+  {
+    host: "youtube-mp36.p.rapidapi.com",
+    attempts: (url) => [{ path: "/dl", query: { id: idOf(url) ?? url } }],
+  },
+  {
+    host: "social-media-video-downloader.p.rapidapi.com",
+    attempts: (url) => [{ path: "/smvd/get/all", query: { url } }],
+  },
+];
+
+function idOf(rawUrl: string): string | null {
+  try {
+    return parseYoutubeId(rawUrl);
+  } catch {
+    return null;
+  }
+}
 
 /** استخراج معرّف الفيديو من كل صيغ روابط يوتيوب. */
 export function parseYoutubeId(rawUrl: string): string | null {
@@ -21,13 +52,13 @@ export function parseYoutubeId(rawUrl: string): string | null {
   return match?.[2] ?? null;
 }
 
-/** محاولة مسار واحد؛ ترجع null عند الفشل العادي وترمي عند مشاكل الاشتراك. */
+/** محاولة مسار واحد على المزوّد الأساسي؛ ترجع null عند الفشل العادي. */
 async function attempt(a: RapidAttempt): Promise<unknown | null> {
   try {
-    return await rapidApiGet<unknown>(HOST, a.path, a.query ?? {});
+    return await rapidApiGet<unknown>(PRIMARY_HOST, a.path, a.query ?? {});
   } catch (error) {
     const err = error as ExtractionError;
-    if (err?.status === 503 || err?.status === 429 || err.message?.includes("Subscribe")) throw err;
+    if (err?.status === 503) throw err;
     return null;
   }
 }
@@ -51,7 +82,7 @@ export async function extractYoutube(rawUrl: string): Promise<ExtractResult> {
     }
   };
 
-  // 1) الجودات المتاحة (لو دعمها المزوّد) ثم تحميل كل جودة.
+  // 1) الجودات المتاحة على المزوّد الأساسي ثم تحميل كل جودة.
   const qualities = (await attempt({ path: `/get_available_quality/${videoId}` })) as
     | Array<{ id?: number | string; quality?: string }>
     | null;
@@ -60,24 +91,31 @@ export async function extractYoutube(rawUrl: string): Promise<ExtractResult> {
     for (const q of qualities.slice(0, 4)) {
       const id = q?.id != null ? String(q.id) : undefined;
       if (!id) continue;
-      const payload = await attempt({
-        path: `/download_video/${videoId}`,
-        query: { quality: id },
-      });
-      absorb(payload, firstString(q.quality) ?? `جودة ${id}`);
+      absorb(
+        await attempt({ path: `/download_video/${videoId}`, query: { quality: id } }),
+        firstString(q.quality) ?? `جودة ${id}`,
+      );
     }
   }
 
-  // 2) مسارات بديلة عامة لو لم تنجح الخطوة الأولى.
+  // 2) مسارات بديلة على نفس المزوّد.
   if (links.length === 0) {
     absorb(await attempt({ path: `/download_video/${videoId}` }));
-    absorb(await attempt({ path: `/download/${videoId}` }));
     absorb(await attempt({ path: "/download", query: { url: rawUrl, id: videoId } }));
   }
 
   // 3) مسار الصوت MP3.
-  const audio = await attempt({ path: `/download_audio/${videoId}` });
-  absorb(audio, "الصوت فقط");
+  absorb(await attempt({ path: `/download_audio/${videoId}` }), "الصوت فقط MP3");
+
+  // 4) مزوّدون احتياطيون لو لم ينجح الأساسي.
+  if (links.length === 0) {
+    const parsed = await extractFromProviders(FALLBACK_PROVIDERS, rawUrl);
+    if (parsed) {
+      title ??= parsed.title;
+      thumbnail ??= parsed.thumbnail;
+      links.push(...parsed.links);
+    }
+  }
 
   if (links.length === 0) {
     throw new ExtractionError("لم يتم العثور على روابط تحميل لهذا الفيديو.", 404);
