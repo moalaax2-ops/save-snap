@@ -100,7 +100,11 @@ export type Provider = {
 export async function extractFromProviders(
   providers: Provider[],
   rawUrl: string,
-): Promise<{ links: DownloadLink[]; title?: string; thumbnail?: string } | null> {
+): Promise<{
+  links: DownloadLink[];
+  title: string | undefined;
+  thumbnail: string | undefined;
+} | null> {
   let sawSubscriptionIssue = false;
 
   for (const provider of providers) {
