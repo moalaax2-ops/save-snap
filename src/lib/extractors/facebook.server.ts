@@ -1,26 +1,33 @@
 // وحدة فيسبوك: تدعم الفيديوهات العادية والريلز وروابط fb.watch.
-// ملاحظة: تحتاج اشتراكاً منفصلاً في خدمة فيسبوك على RapidAPI.
 import type { ExtractResult } from "../platforms";
-import { ExtractionError, firstString, parseAnyVideoResponse, rapidApiTry } from "./rapidapi.server";
+import { ExtractionError, extractFromProviders, firstString, type Provider } from "./rapidapi.server";
 
-// مضيف المزوّد — غيّره هنا إن استبدلت الخدمة.
-const HOST = "facebook-reel-and-video-downloader.p.rapidapi.com";
+const PROVIDERS: Provider[] = [
+  {
+    host: "facebook-reel-and-video-downloader.p.rapidapi.com",
+    attempts: (url) => [{ path: "/app/main.php", query: { url } }],
+  },
+  {
+    host: "social-media-video-downloader.p.rapidapi.com",
+    attempts: (url) => [{ path: "/smvd/get/all", query: { url } }],
+  },
+  {
+    host: "facebook-video-downloader1.p.rapidapi.com",
+    attempts: (url) => [{ path: "/facebook/video", query: { url } }],
+  },
+];
 
 export async function extractFacebook(rawUrl: string): Promise<ExtractResult> {
-  const data = await rapidApiTry<unknown>(HOST, [
-    { path: "/app/main.php", query: { url: rawUrl } },
-  ]);
+  const parsed = await extractFromProviders(PROVIDERS, rawUrl);
 
-  const { links, title, thumbnail } = parseAnyVideoResponse(data);
-  if (links.length === 0) {
-    console.error("رد فيسبوك بدون روابط:", JSON.stringify(data).slice(0, 500));
-    throw new ExtractionError("تعذر جلب هذا الفيديو، تأكد أن المنشور عام.", 404);
+  if (!parsed || parsed.links.length === 0) {
+    throw new ExtractionError("تعذر جلب هذا الفيديو، تأكد أن المنشور عام وأن الرابط صحيح.", 404);
   }
 
   return {
     platform: "facebook",
-    title: firstString(title)?.slice(0, 120) ?? "فيديو فيسبوك",
-    thumbnail: firstString(thumbnail) ?? "",
-    download_links: links,
+    title: firstString(parsed.title)?.slice(0, 120) ?? "فيديو فيسبوك",
+    thumbnail: firstString(parsed.thumbnail) ?? "",
+    download_links: parsed.links,
   };
 }
