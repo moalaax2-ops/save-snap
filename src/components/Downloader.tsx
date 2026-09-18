@@ -12,6 +12,7 @@ import {
   PLATFORM_META,
   type DownloadLink,
   type ExtractResult,
+  type Platform,
 } from "@/lib/platforms";
 
 const POPUNDER_KEY = "sv-popunder-shown";
