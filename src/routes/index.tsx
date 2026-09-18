@@ -114,20 +114,33 @@ function HomePage() {
           </div>
         </section>
 
+        {/* صفحات الأدوات المنفصلة */}
+        <section aria-labelledby="tools-title" className="mx-auto max-w-5xl px-4 py-6">
+          <h2 id="tools-title" className="mb-6 text-center text-2xl font-extrabold text-foreground">
+            أدوات التحميل حسب المنصة
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {TOOL_LINKS.map(({ platform, to }) => (
+              <Link
+                key={platform}
+                to={to}
+                className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5 text-right transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+              >
+                <PlatformIcon platform={platform} className="mt-1 h-6 w-6 shrink-0" />
+                <span>
+                  <span className="block font-bold text-foreground">{PLATFORM_PAGES[platform].h1}</span>
+                  <span className="mt-1 block text-sm leading-7 text-muted-foreground">
+                    {PLATFORM_PAGES[platform].intro}
+                  </span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {/* الأسئلة الشائعة */}
         <Faq />
       </main>
-
-      <footer className="border-t border-border bg-muted/30">
-        <div className="mx-auto max-w-5xl px-4 py-8 text-center text-sm text-muted-foreground">
-          <p className="font-bold text-foreground">سناب سيف — أداة تحميل فيديوهات مجانية</p>
-          <p className="mx-auto mt-3 max-w-2xl leading-7">
-            هذا الموقع غير تابع لأي من المنصات المذكورة. استخدم الأداة للمحتوى الذي تملكه أو المسموح لك
-            باستخدامه، واحترم حقوق النشر وشروط استخدام كل منصة.
-          </p>
-          <p className="mt-4 text-xs">© {new Date().getFullYear()} جميع الحقوق محفوظة.</p>
-        </div>
-      </footer>
-    </div>
+    </SiteLayout>
   );
 }
