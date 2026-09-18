@@ -69,13 +69,15 @@ function HomePage() {
           </p>
 
           <ul className="mt-6 flex flex-wrap items-center justify-center gap-2">
-            {PLATFORMS.map((platform) => (
-              <li
-                key={platform}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-transform duration-300 hover:scale-105 ${PLATFORM_META[platform].badgeClass}`}
-              >
-                <PlatformIcon platform={platform} className="h-4 w-4" />
-                {PLATFORM_META[platform].label}
+            {TOOL_LINKS.map(({ platform, to }) => (
+              <li key={platform}>
+                <Link
+                  to={to}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-transform duration-300 hover:scale-105 ${PLATFORM_META[platform].badgeClass}`}
+                >
+                  <PlatformIcon platform={platform} className="h-4 w-4" />
+                  {PLATFORM_META[platform].label}
+                </Link>
               </li>
             ))}
           </ul>
