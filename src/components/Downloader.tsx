@@ -12,6 +12,7 @@ import {
   PLATFORM_META,
   type DownloadLink,
   type ExtractResult,
+  type Platform,
 } from "@/lib/platforms";
 
 const POPUNDER_KEY = "sv-popunder-shown";
@@ -32,7 +33,8 @@ function triggerPopunderOnce() {
   window.focus();
 }
 
-export function Downloader() {
+/** platform اختياري: عند تمريره تصبح الأداة مخصصة لهذه المنصة في صفحتها. */
+export function Downloader({ platform }: { platform?: Platform } = {}) {
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ExtractResult | null>(null);
@@ -54,6 +56,12 @@ export function Downloader() {
         description: "ندعم حالياً يوتيوب وفيسبوك وإنستجرام وتيك توك فقط.",
       });
       return;
+    }
+    // في صفحة منصة محددة ننبّه المستخدم لو لصق رابطاً من منصة أخرى (مع إكمال العملية).
+    if (platform && detected !== platform) {
+      toast.info(`هذا رابط ${PLATFORM_META[detected].label}`, {
+        description: `سنعالجه الآن، ولصفحة مخصصة افتح أداة ${PLATFORM_META[detected].label}.`,
+      });
     }
 
     setLoading(true);

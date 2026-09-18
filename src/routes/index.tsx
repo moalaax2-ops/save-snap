@@ -1,13 +1,14 @@
-// الصفحة الرئيسية: صفحة واحدة كاملة (هيدر + أداة التحميل + إعلانات + أسئلة + تذييل).
-import { createFileRoute } from "@tanstack/react-router";
+// الصفحة الرئيسية: كل الأدوات في مكان واحد + روابط لصفحة كل منصة.
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Download, ShieldCheck, Zap } from "lucide-react";
 
 import { AdSlot } from "@/components/AdSlot";
 import { Downloader } from "@/components/Downloader";
 import { Faq, FAQ_ITEMS } from "@/components/Faq";
 import { PlatformIcon } from "@/components/PlatformIcon";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { PLATFORM_META, type Platform } from "@/lib/platforms";
+import { SiteLayout, TOOL_LINKS } from "@/components/SiteLayout";
+import { PLATFORM_PAGES } from "@/lib/platform-pages";
+import { PLATFORM_META } from "@/lib/platforms";
 
 const TITLE = "تحميل فيديوهات يوتيوب وتيك توك وانستجرام وفيسبوك مجاناً | سناب سيف";
 const DESCRIPTION =
@@ -50,24 +51,9 @@ export const Route = createFileRoute("/")({
   }),
 });
 
-const PLATFORMS: Platform[] = ["youtube", "tiktok", "instagram", "facebook"];
-
 function HomePage() {
   return (
-    <div className="min-h-screen bg-background font-body">
-      {/* الشريط العلوي */}
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <a href="/" className="flex items-center gap-2 font-heading text-lg font-extrabold text-foreground">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Download className="h-5 w-5" />
-            </span>
-            سناب سيف
-          </a>
-          <ThemeToggle />
-        </div>
-      </header>
-
+    <SiteLayout>
       {/* إعلان علوي أسفل الشريط مباشرة */}
       <AdSlot variant="leaderboard" />
 
@@ -83,13 +69,15 @@ function HomePage() {
           </p>
 
           <ul className="mt-6 flex flex-wrap items-center justify-center gap-2">
-            {PLATFORMS.map((platform) => (
-              <li
-                key={platform}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-transform duration-300 hover:scale-105 ${PLATFORM_META[platform].badgeClass}`}
-              >
-                <PlatformIcon platform={platform} className="h-4 w-4" />
-                {PLATFORM_META[platform].label}
+            {TOOL_LINKS.map(({ platform, to }) => (
+              <li key={platform}>
+                <Link
+                  to={to}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-transform duration-300 hover:scale-105 ${PLATFORM_META[platform].badgeClass}`}
+                >
+                  <PlatformIcon platform={platform} className="h-4 w-4" />
+                  {PLATFORM_META[platform].label}
+                </Link>
               </li>
             ))}
           </ul>
@@ -126,20 +114,33 @@ function HomePage() {
           </div>
         </section>
 
+        {/* صفحات الأدوات المنفصلة */}
+        <section aria-labelledby="tools-title" className="mx-auto max-w-5xl px-4 py-6">
+          <h2 id="tools-title" className="mb-6 text-center text-2xl font-extrabold text-foreground">
+            أدوات التحميل حسب المنصة
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {TOOL_LINKS.map(({ platform, to }) => (
+              <Link
+                key={platform}
+                to={to}
+                className="flex items-start gap-3 rounded-2xl border border-border bg-card p-5 text-right transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+              >
+                <PlatformIcon platform={platform} className="mt-1 h-6 w-6 shrink-0" />
+                <span>
+                  <span className="block font-bold text-foreground">{PLATFORM_PAGES[platform].h1}</span>
+                  <span className="mt-1 block text-sm leading-7 text-muted-foreground">
+                    {PLATFORM_PAGES[platform].intro}
+                  </span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {/* الأسئلة الشائعة */}
         <Faq />
       </main>
-
-      <footer className="border-t border-border bg-muted/30">
-        <div className="mx-auto max-w-5xl px-4 py-8 text-center text-sm text-muted-foreground">
-          <p className="font-bold text-foreground">سناب سيف — أداة تحميل فيديوهات مجانية</p>
-          <p className="mx-auto mt-3 max-w-2xl leading-7">
-            هذا الموقع غير تابع لأي من المنصات المذكورة. استخدم الأداة للمحتوى الذي تملكه أو المسموح لك
-            باستخدامه، واحترم حقوق النشر وشروط استخدام كل منصة.
-          </p>
-          <p className="mt-4 text-xs">© {new Date().getFullYear()} جميع الحقوق محفوظة.</p>
-        </div>
-      </footer>
-    </div>
+    </SiteLayout>
   );
 }
