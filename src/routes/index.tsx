@@ -51,24 +51,9 @@ export const Route = createFileRoute("/")({
   }),
 });
 
-const PLATFORMS: Platform[] = ["youtube", "tiktok", "instagram", "facebook"];
-
 function HomePage() {
   return (
-    <div className="min-h-screen bg-background font-body">
-      {/* الشريط العلوي */}
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
-          <a href="/" className="flex items-center gap-2 font-heading text-lg font-extrabold text-foreground">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Download className="h-5 w-5" />
-            </span>
-            سناب سيف
-          </a>
-          <ThemeToggle />
-        </div>
-      </header>
-
+    <SiteLayout>
       {/* إعلان علوي أسفل الشريط مباشرة */}
       <AdSlot variant="leaderboard" />
 
