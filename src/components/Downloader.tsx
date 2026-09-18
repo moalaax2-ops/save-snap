@@ -33,7 +33,8 @@ function triggerPopunderOnce() {
   window.focus();
 }
 
-export function Downloader() {
+/** platform اختياري: عند تمريره تصبح الأداة مخصصة لهذه المنصة في صفحتها. */
+export function Downloader({ platform }: { platform?: Platform } = {}) {
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ExtractResult | null>(null);
