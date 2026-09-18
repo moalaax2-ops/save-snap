@@ -57,6 +57,12 @@ export function Downloader({ platform }: { platform?: Platform } = {}) {
       });
       return;
     }
+    // في صفحة منصة محددة ننبّه المستخدم لو لصق رابطاً من منصة أخرى (مع إكمال العملية).
+    if (platform && detected !== platform) {
+      toast.info(`هذا رابط ${PLATFORM_META[detected].label}`, {
+        description: `سنعالجه الآن، ولصفحة مخصصة افتح أداة ${PLATFORM_META[detected].label}.`,
+      });
+    }
 
     setLoading(true);
     setResult(null);
