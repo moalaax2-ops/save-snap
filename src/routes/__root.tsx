@@ -9,6 +9,7 @@ import {
   ScriptOnce,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 
 import { Toaster } from "@/components/ui/sonner";
 
@@ -118,6 +119,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <ScriptOnce>{THEME_SCRIPT}</ScriptOnce>
         {children}
         <Scripts />
+        <SpeedInsights />
       </body>
     </html>
   );
