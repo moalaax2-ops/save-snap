@@ -1,13 +1,14 @@
-// الصفحة الرئيسية: صفحة واحدة كاملة (هيدر + أداة التحميل + إعلانات + أسئلة + تذييل).
-import { createFileRoute } from "@tanstack/react-router";
+// الصفحة الرئيسية: كل الأدوات في مكان واحد + روابط لصفحة كل منصة.
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Download, ShieldCheck, Zap } from "lucide-react";
 
 import { AdSlot } from "@/components/AdSlot";
 import { Downloader } from "@/components/Downloader";
 import { Faq, FAQ_ITEMS } from "@/components/Faq";
 import { PlatformIcon } from "@/components/PlatformIcon";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { PLATFORM_META, type Platform } from "@/lib/platforms";
+import { SiteLayout, TOOL_LINKS } from "@/components/SiteLayout";
+import { PLATFORM_PAGES } from "@/lib/platform-pages";
+import { PLATFORM_META } from "@/lib/platforms";
 
 const TITLE = "تحميل فيديوهات يوتيوب وتيك توك وانستجرام وفيسبوك مجاناً | سناب سيف";
 const DESCRIPTION =
