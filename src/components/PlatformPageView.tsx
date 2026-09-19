@@ -3,6 +3,8 @@ import { Link } from "@tanstack/react-router";
 
 import { AdSlot } from "@/components/AdSlot";
 import { Downloader } from "@/components/Downloader";
+import { DownloadHistory } from "@/components/DownloadHistory";
+import { IosGuide } from "@/components/IosGuide";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { SiteLayout, TOOL_LINKS } from "@/components/SiteLayout";
 import type { PlatformPageContent } from "@/lib/platform-pages";
@@ -40,6 +42,10 @@ export function PlatformPageView({
         <section aria-label="أداة التحميل" className="pb-2 pt-2">
           <Downloader platform={platform} />
         </section>
+
+        <DownloadHistory />
+        <IosGuide />
+
 
         {/* خطوات الاستخدام */}
         <section aria-labelledby="steps-title" className="mx-auto max-w-3xl px-4 py-10">

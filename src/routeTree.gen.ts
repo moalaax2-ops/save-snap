@@ -14,6 +14,7 @@ import { Route as FacebookRouteImport } from './routes/facebook'
 import { Route as InstagramRouteImport } from './routes/instagram'
 import { Route as TiktokRouteImport } from './routes/tiktok'
 import { Route as YoutubeRouteImport } from './routes/youtube'
+import { Route as ApiPublicProxyDownloadRouteImport } from './routes/api/public/proxy-download'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const YoutubeRoute = YoutubeRouteImport.update({
   path: '/youtube',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicProxyDownloadRoute = ApiPublicProxyDownloadRouteImport.update({
+  id: '/api/public/proxy-download',
+  path: '/api/public/proxy-download',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/instagram': typeof InstagramRoute
   '/tiktok': typeof TiktokRoute
   '/youtube': typeof YoutubeRoute
+  '/api/public/proxy-download': typeof ApiPublicProxyDownloadRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/instagram': typeof InstagramRoute
   '/tiktok': typeof TiktokRoute
   '/youtube': typeof YoutubeRoute
+  '/api/public/proxy-download': typeof ApiPublicProxyDownloadRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +70,33 @@ export interface FileRoutesById {
   '/instagram': typeof InstagramRoute
   '/tiktok': typeof TiktokRoute
   '/youtube': typeof YoutubeRoute
+  '/api/public/proxy-download': typeof ApiPublicProxyDownloadRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/facebook' | '/instagram' | '/tiktok' | '/youtube'
+  fullPaths:
+    | '/'
+    | '/facebook'
+    | '/instagram'
+    | '/tiktok'
+    | '/youtube'
+    | '/api/public/proxy-download'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/facebook' | '/instagram' | '/tiktok' | '/youtube'
-  id: '__root__' | '/' | '/facebook' | '/instagram' | '/tiktok' | '/youtube'
+  to:
+    | '/'
+    | '/facebook'
+    | '/instagram'
+    | '/tiktok'
+    | '/youtube'
+    | '/api/public/proxy-download'
+  id:
+    | '__root__'
+    | '/'
+    | '/facebook'
+    | '/instagram'
+    | '/tiktok'
+    | '/youtube'
+    | '/api/public/proxy-download'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,6 +105,7 @@ export interface RootRouteChildren {
   InstagramRoute: typeof InstagramRoute
   TiktokRoute: typeof TiktokRoute
   YoutubeRoute: typeof YoutubeRoute
+  ApiPublicProxyDownloadRoute: typeof ApiPublicProxyDownloadRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +145,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof YoutubeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/proxy-download': {
+      id: '/api/public/proxy-download'
+      path: '/api/public/proxy-download'
+      fullPath: '/api/public/proxy-download'
+      preLoaderRoute: typeof ApiPublicProxyDownloadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -125,6 +161,7 @@ const rootRouteChildren: RootRouteChildren = {
   InstagramRoute: InstagramRoute,
   TiktokRoute: TiktokRoute,
   YoutubeRoute: YoutubeRoute,
+  ApiPublicProxyDownloadRoute: ApiPublicProxyDownloadRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
