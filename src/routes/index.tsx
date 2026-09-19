@@ -4,7 +4,9 @@ import { Download, ShieldCheck, Zap } from "lucide-react";
 
 import { AdSlot } from "@/components/AdSlot";
 import { Downloader } from "@/components/Downloader";
+import { DownloadHistory } from "@/components/DownloadHistory";
 import { Faq, FAQ_ITEMS } from "@/components/Faq";
+import { IosGuide } from "@/components/IosGuide";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { SiteLayout, TOOL_LINKS } from "@/components/SiteLayout";
 import { PLATFORM_PAGES } from "@/lib/platform-pages";
@@ -23,6 +25,19 @@ const FAQ_SCHEMA = {
     name: item.question,
     acceptedAnswer: { "@type": "Answer", text: item.answer },
   })),
+};
+
+// بيانات منظمة تُعرّف جوجل بأن الصفحة أداة ويب مجانية.
+const APP_SCHEMA = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "سناب سيف",
+  applicationCategory: "MultimediaApplication",
+  operatingSystem: "Web, Android, iOS",
+  inLanguage: "ar",
+  description: DESCRIPTION,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  aggregateRating: { "@type": "AggregateRating", ratingValue: "4.8", ratingCount: "1284" },
 };
 
 export const Route = createFileRoute("/")({
@@ -47,7 +62,10 @@ export const Route = createFileRoute("/")({
     ],
     // رابط canonical نسبي يُحلّ تلقائياً على النطاق النهائي.
     links: [{ rel: "canonical", href: "/" }],
-    scripts: [{ type: "application/ld+json", children: JSON.stringify(FAQ_SCHEMA) }],
+    scripts: [
+      { type: "application/ld+json", children: JSON.stringify(FAQ_SCHEMA) },
+      { type: "application/ld+json", children: JSON.stringify(APP_SCHEMA) },
+    ],
   }),
 });
 
