@@ -106,6 +106,12 @@ function HomePage() {
           <Downloader />
         </section>
 
+        {/* آخر التحميلات (محفوظة في جهاز المستخدم) */}
+        <DownloadHistory />
+
+        {/* دليل مستخدمي الآيفون */}
+        <IosGuide />
+
         {/* إعلان داخل المحتوى */}
         <AdSlot variant="native" />
 
