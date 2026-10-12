@@ -133,7 +133,7 @@ function RootComponent() {
     if (document.querySelector('script[data-zone="12011947"]')) return;
     const load = () => {
       const s = document.createElement("script");
-      s.dataset.zone = "12011947";
+      s.dataset["zone"] = "12011947";
       s.src = "https://al5sm.com/tag.min.js";
       s.async = true;
       document.body.appendChild(s);
