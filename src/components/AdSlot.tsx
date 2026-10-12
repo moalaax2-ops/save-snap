@@ -8,7 +8,12 @@ type AdSlotProps = {
   variant: "leaderboard" | "native";
 };
 
-export function AdSlot({ variant }: AdSlotProps) {
+// الإعلانات تُدار الآن تلقائياً عبر Monetag Multitag، لذلك نُخفي المربعات الفارغة.
+export function AdSlot(_props: AdSlotProps) {
+  return null;
+}
+
+export function AdSlotPlaceholder({ variant }: AdSlotProps) {
   const height = variant === "leaderboard" ? "min-h-[90px]" : "min-h-[120px]";
   return (
     <aside

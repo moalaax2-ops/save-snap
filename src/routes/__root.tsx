@@ -80,6 +80,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      // حماية: عدم تسريب الروابط الكاملة للمواقع الخارجية.
+      { name: "referrer", content: "strict-origin-when-cross-origin" },
       { property: "og:site_name", content: "سناب سيف" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -125,6 +127,20 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  // تحميل إعلانات Monetag (Multitag) بعد اكتمال تحميل الصفحة حتى لا تبطئ الموقع أو تؤثر على السيو.
+  useEffect(() => {
+    if (document.querySelector('script[data-zone="12011947"]')) return;
+    const load = () => {
+      const s = document.createElement("script");
+      s.dataset["zone"] = "12011947";
+      s.src = "https://al5sm.com/tag.min.js";
+      s.async = true;
+      document.body.appendChild(s);
+    };
+    const t = window.setTimeout(load, 2500);
+    return () => window.clearTimeout(t);
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
