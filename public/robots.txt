@@ -12,3 +12,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://snap-save-arabic.lovable.app/sitemap.xml

@@ -1,7 +1,12 @@
 // بناء وسوم الرأس (عنوان/وصف/سكيما) لصفحات المنصات.
 import type { PlatformPageContent } from "./platform-pages";
 
+// الرابط المطلق للموقع: يُستخدم في canonical و og:url ليثبت لجوجل صفحة المصدر.
+export const SITE_URL = "https://snap-save-arabic.lovable.app";
+
 export function buildPlatformHead(content: PlatformPageContent) {
+  const absoluteUrl = `${SITE_URL}${content.path}`;
+
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -32,12 +37,12 @@ export function buildPlatformHead(content: PlatformPageContent) {
       { property: "og:description", content: content.description },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "ar_AR" },
-      { property: "og:url", content: content.path },
+      { property: "og:url", content: absoluteUrl },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: content.title },
       { name: "twitter:description", content: content.description },
     ],
-    links: [{ rel: "canonical", href: content.path }],
+    links: [{ rel: "canonical", href: absoluteUrl }],
     scripts: [
       { type: "application/ld+json", children: JSON.stringify(faqSchema) },
       { type: "application/ld+json", children: JSON.stringify(howTo) },
