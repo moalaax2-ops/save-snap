@@ -13,4 +13,4 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://snap-save-arabic.lovable.app/sitemap.xml
+Sitemap: https://snapsav.xyz/sitemap.xml

@@ -55,13 +55,13 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "ar_AR" },
-      { property: "og:url", content: "https://snap-save-arabic.lovable.app/" },
+      { property: "og:url", content: "https://snapsav.xyz/" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: TITLE },
       { name: "twitter:description", content: DESCRIPTION },
     ],
     // رابط canonical مطلق يثبت لجوجل صفحة المصدر.
-    links: [{ rel: "canonical", href: "https://snap-save-arabic.lovable.app/" }],
+    links: [{ rel: "canonical", href: "https://snapsav.xyz/" }],
     scripts: [
       { type: "application/ld+json", children: JSON.stringify(FAQ_SCHEMA) },
       { type: "application/ld+json", children: JSON.stringify(APP_SCHEMA) },

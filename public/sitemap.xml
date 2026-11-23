@@ -2,27 +2,27 @@
 <!-- خريطة الموقع: صفحة واحدة لكل مسار عام لمساعدة جوجل على الفهرسة السريعة. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://snap-save-arabic.lovable.app/</loc>
+    <loc>https://snapsav.xyz/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://snap-save-arabic.lovable.app/youtube</loc>
+    <loc>https://snapsav.xyz/youtube</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://snap-save-arabic.lovable.app/tiktok</loc>
+    <loc>https://snapsav.xyz/tiktok</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://snap-save-arabic.lovable.app/instagram</loc>
+    <loc>https://snapsav.xyz/instagram</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://snap-save-arabic.lovable.app/facebook</loc>
+    <loc>https://snapsav.xyz/facebook</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>

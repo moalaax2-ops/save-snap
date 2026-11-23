@@ -2,7 +2,7 @@
 import type { PlatformPageContent } from "./platform-pages";
 
 // الرابط المطلق للموقع: يُستخدم في canonical و og:url ليثبت لجوجل صفحة المصدر.
-export const SITE_URL = "https://snap-save-arabic.lovable.app";
+export const SITE_URL = "https://snapsav.xyz";
 
 export function buildPlatformHead(content: PlatformPageContent) {
   const absoluteUrl = `${SITE_URL}${content.path}`;
