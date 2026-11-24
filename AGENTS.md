@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Localization
+- Keep locale selection request-aware on the server and persist manual choices in both a cookie and local storage so SSR, metadata, and the browser stay aligned.
