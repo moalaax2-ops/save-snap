@@ -11,6 +11,8 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
+import { LocaleProvider, useLocale } from "@/lib/i18n";
+import { getVisitorLocale } from "@/lib/locale.functions";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -76,6 +78,7 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: () => getVisitorLocale(),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -107,8 +110,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
-// سكربت يُنفَّذ قبل الترطيب لتطبيق المظهر المحفوظ (أو إعداد الجهاز) بدون وميض.
-const THEME_SCRIPT = `try{var t=localStorage.getItem('sv-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}`;
+// سكربت مبكر يضبط المظهر واللغة المحفوظة قبل ظهور الصفحة.
+const THEME_SCRIPT = `try{var t=localStorage.getItem('sv-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}var c=document.cookie.split('; ').find(function(x){return x.indexOf('sv-locale=')===0||x.indexOf('sv-auto-locale=')===0});var l=c?c.substring(c.indexOf('=')+1):localStorage.getItem('sv-locale');if(l!=='ar'&&l!=='en')l=(navigator.language||'en').toLowerCase().startsWith('ar')?'ar':'en';document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr'}catch(e){}`;
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
@@ -127,6 +130,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const visitorLocale = Route.useLoaderData();
 
   // تحميل إعلانات Monetag (Multitag) بعد اكتمال تحميل الصفحة حتى لا تبطئ الموقع أو تؤثر على السيو.
   useEffect(() => {
@@ -144,9 +148,16 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
-      <Toaster position="top-center" dir="rtl" richColors closeButton />
+      <LocaleProvider initialLocale={visitorLocale}>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+        <LocalizedToaster />
+      </LocaleProvider>
     </QueryClientProvider>
   );
+}
+
+function LocalizedToaster() {
+  const { locale } = useLocale();
+  return <Toaster position="top-center" dir={locale === "ar" ? "rtl" : "ltr"} richColors closeButton />;
 }

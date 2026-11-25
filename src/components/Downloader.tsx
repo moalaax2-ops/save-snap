@@ -14,6 +14,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { PlatformIcon } from "@/components/PlatformIcon";
+import { platformLabel, useLocale } from "@/lib/i18n";
 import { extractVideo } from "@/lib/extract.functions";
 import { notifyHistoryChange, pushHistory } from "@/lib/history";
 import {
@@ -71,6 +72,7 @@ function SkeletonCard() {
 
 /** platform اختياري: عند تمريره تصبح الأداة مخصصة لهذه المنصة في صفحتها. */
 export function Downloader({ platform }: { platform?: Platform } = {}) {
+  const { locale, copy } = useLocale();
   const [url, setUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<ExtractResult | null>(null);
@@ -88,13 +90,13 @@ export function Downloader({ platform }: { platform?: Platform } = {}) {
     try {
       const text = (await navigator.clipboard.readText()).trim();
       if (!text) {
-        toast.info("الحافظة فارغة", { description: "انسخ رابط الفيديو أولاً ثم اضغط لصق." });
+        toast.info(copy.downloader.clipboardEmpty, { description: copy.downloader.copyVideoFirst });
         return;
       }
       setUrl(text);
-      toast.success("تم لصق الرابط", { description: "اضغط تحميل للمتابعة." });
+      toast.success(copy.downloader.pasted, { description: copy.downloader.pressDownload });
     } catch {
-      toast.error("تعذر الوصول للحافظة", { description: "الصق الرابط يدوياً في الحقل." });
+      toast.error(copy.downloader.clipboardUnavailable, { description: copy.downloader.pasteManually });
     }
   };
 
@@ -103,18 +105,16 @@ export function Downloader({ platform }: { platform?: Platform } = {}) {
     const value = url.trim();
 
     if (!isValidUrl(value)) {
-      toast.error("الرابط غير صالح", { description: "الصق رابطاً كاملاً يبدأ بـ https://" });
+      toast.error(copy.downloader.invalidUrl, { description: copy.downloader.pasteFullUrl });
       return;
     }
     if (!detected) {
-      toast.error("منصة غير مدعومة", {
-        description: "ندعم حالياً يوتيوب وفيسبوك وإنستجرام وتيك توك فقط.",
-      });
+      toast.error(copy.downloader.unsupported, { description: copy.downloader.supportedList });
       return;
     }
     if (platform && detected !== platform) {
-      toast.info(`هذا رابط ${PLATFORM_META[detected].label}`, {
-        description: `سنعالجه الآن، ولصفحة مخصصة افتح أداة ${PLATFORM_META[detected].label}.`,
+      toast.info(`${copy.downloader.thisIsLink}${platformLabel(detected, locale)}`, {
+        description: `${copy.downloader.processPlatform}${platformLabel(detected, locale)}.`,
       });
     }
 
@@ -123,7 +123,7 @@ export function Downloader({ platform }: { platform?: Platform } = {}) {
     try {
       const response = await runExtract({ data: { url: value } });
       if (!response.ok) {
-        toast.error("تعذر جلب الفيديو", { description: response.error });
+        toast.error(copy.downloader.extractionFailed, { description: response.error });
         return;
       }
       setResult(response.result);
@@ -136,10 +136,10 @@ export function Downloader({ platform }: { platform?: Platform } = {}) {
         at: Date.now(),
       });
       notifyHistoryChange();
-      toast.success("تم تجهيز روابط التحميل", { description: "اختر الجودة المناسبة بالأسفل." });
+      toast.success(copy.downloader.ready, { description: copy.downloader.chooseQuality });
     } catch (error) {
       console.error(error);
-      toast.error("خطأ في الاتصال", { description: "تحقق من اتصالك بالإنترنت وحاول مجدداً." });
+      toast.error(copy.downloader.networkError, { description: copy.downloader.checkInternet });
     } finally {
       setLoading(false);
     }
@@ -148,9 +148,9 @@ export function Downloader({ platform }: { platform?: Platform } = {}) {
   const onCopy = async (link: DownloadLink) => {
     try {
       await navigator.clipboard.writeText(link.url);
-      toast.success("تم نسخ الرابط", { description: "الصقه في المتصفح لبدء التحميل." });
+      toast.success(copy.downloader.copied, { description: copy.downloader.pasteInBrowser });
     } catch {
-      toast.error("تعذر نسخ الرابط");
+      toast.error(copy.downloader.copyFailed);
     }
   };
 
@@ -163,7 +163,7 @@ export function Downloader({ platform }: { platform?: Platform } = {}) {
       const src = await QRCode.toDataURL(absolute, { width: 240, margin: 1 });
       setQr({ src, label: `${link.quality} · ${link.format.toUpperCase()}` });
     } catch {
-      toast.error("تعذر توليد رمز QR");
+      toast.error(copy.downloader.qrFailed);
     }
   };
 
@@ -174,7 +174,7 @@ export function Downloader({ platform }: { platform?: Platform } = {}) {
           <div className="flex flex-1 items-center gap-2 px-2">
             <Link2 className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
             <label htmlFor="video-url" className="sr-only">
-              رابط الفيديو
+              {copy.downloader.videoUrl}
             </label>
             <input
               id="video-url"
@@ -183,26 +183,26 @@ export function Downloader({ platform }: { platform?: Platform } = {}) {
               dir="ltr"
               value={url}
               onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://... الصق رابط الفيديو هنا"
+              placeholder={copy.downloader.urlPlaceholder}
               className="h-12 w-full bg-transparent text-left text-sm text-foreground outline-none placeholder:text-muted-foreground"
             />
             {/* زر اللصق الذكي */}
             <button
               type="button"
               onClick={onSmartPaste}
-              aria-label="لصق الرابط من الحافظة"
-              title="لصق تلقائي"
+              aria-label={copy.downloader.pasteLabel}
+              title={copy.downloader.pasteTitle}
               className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-background/60 px-2.5 text-xs font-semibold text-muted-foreground transition-all duration-300 hover:scale-105 hover:text-foreground"
             >
               <ClipboardPaste className="h-4 w-4" />
-              لصق
+              {copy.downloader.paste}
             </button>
             {detected && (
               <span
                 className={`hidden shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold sm:inline-flex ${PLATFORM_META[detected].badgeClass}`}
               >
                 <PlatformIcon platform={detected} className="h-4 w-4" />
-                {PLATFORM_META[detected].label}
+                {platformLabel(detected, locale)}
               </span>
             )}
           </div>
@@ -212,12 +212,12 @@ export function Downloader({ platform }: { platform?: Platform } = {}) {
             className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-bold text-primary-foreground transition-all duration-300 hover:scale-[1.02] hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Download className="h-5 w-5" />}
-            {loading ? "جاري المعالجة..." : "تحميل"}
+            {loading ? copy.downloader.processing : copy.downloader.download}
           </button>
         </div>
         {detected && (
           <p className="mt-2 text-center text-xs text-muted-foreground sm:hidden">
-            تم التعرف على المنصة: {PLATFORM_META[detected].label}
+            {copy.downloader.detected}{platformLabel(detected, locale)}
           </p>
         )}
       </form>
@@ -249,14 +249,14 @@ export function Downloader({ platform }: { platform?: Platform } = {}) {
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${PLATFORM_META[result.platform].badgeClass}`}
               >
                 <PlatformIcon platform={result.platform} className="h-4 w-4" />
-                {PLATFORM_META[result.platform].label}
+                {platformLabel(result.platform, locale)}
               </span>
               <h3 className="mt-2 line-clamp-2 text-base font-bold text-foreground">{result.title}</h3>
             </div>
           </div>
 
           <div className="border-t border-border bg-muted/30 p-4">
-            <h4 className="mb-3 text-sm font-bold text-foreground">روابط التحميل المتاحة</h4>
+            <h4 className="mb-3 text-sm font-bold text-foreground">{copy.downloader.availableLinks}</h4>
             <div className="grid gap-2 sm:grid-cols-2">
               {result.download_links.map((link, index) => (
                 <div key={`${link.url}-${index}`} className="flex items-center gap-2">
@@ -278,8 +278,8 @@ export function Downloader({ platform }: { platform?: Platform } = {}) {
                   <button
                     type="button"
                     onClick={() => onQr(link)}
-                    aria-label="رمز QR للتحميل على الهاتف"
-                    title="رمز QR"
+                    aria-label={copy.downloader.qrLabel}
+                    title={copy.downloader.qrTitle}
                     className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:inline-flex"
                   >
                     <QrCode className="h-4 w-4" />
@@ -288,8 +288,8 @@ export function Downloader({ platform }: { platform?: Platform } = {}) {
                   <button
                     type="button"
                     onClick={() => onCopy(link)}
-                    aria-label="نسخ الرابط"
-                    title="نسخ الرابط"
+                    aria-label={copy.downloader.copyLabel}
+                    title={copy.downloader.copyLabel}
                     className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                   >
                     <Copy className="h-4 w-4" />
@@ -303,11 +303,11 @@ export function Downloader({ platform }: { platform?: Platform } = {}) {
               <div className="mt-4 animate-slide-up rounded-xl border border-border bg-card p-4 text-center">
                 <p className="flex items-center justify-center gap-2 text-sm font-bold text-foreground">
                   <Smartphone className="h-4 w-4 text-primary" />
-                  امسح الرمز بهاتفك لتحميل ({qr.label})
+                  {copy.downloader.scanQr} ({qr.label})
                 </p>
                 <img
                   src={qr.src}
-                  alt="رمز QR للتحميل على الهاتف"
+                  alt={copy.downloader.qrLabel}
                   width={200}
                   height={200}
                   className="mx-auto mt-3 h-44 w-44 rounded-lg bg-white p-2"
@@ -317,13 +317,13 @@ export function Downloader({ platform }: { platform?: Platform } = {}) {
                   onClick={() => setQr(null)}
                   className="mt-3 text-xs text-muted-foreground underline-offset-4 hover:underline"
                 >
-                  إخفاء الرمز
+                  {copy.downloader.hideQr}
                 </button>
               </div>
             )}
 
             <p className="mt-3 text-xs text-muted-foreground">
-              إذا لم يبدأ التحميل تلقائياً، استخدم زر النسخ ثم الصق الرابط في شريط المتصفح.
+              {copy.downloader.fallback}
             </p>
           </div>
         </article>

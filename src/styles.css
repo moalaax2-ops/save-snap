@@ -64,6 +64,11 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+html[lang="en"] {
+  --font-heading: system-ui, sans-serif;
+  --font-body: system-ui, sans-serif;
+}
+
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);

@@ -14,6 +14,15 @@ export function isLocale(value: unknown): value is Locale {
   return value === "ar" || value === "en";
 }
 
+export function localeFromMatches(matches: readonly { routeId: string; loaderData?: unknown }[]): Locale {
+  const rootData = matches.find((match) => match.routeId === "__root__")?.loaderData;
+  if (typeof rootData === "object" && rootData !== null && "locale" in rootData) {
+    const locale = Reflect.get(rootData, "locale");
+    if (isLocale(locale)) return locale;
+  }
+  return "ar";
+}
+
 export function resolveVisitorLocale({
   savedLocale,
   countryCode,

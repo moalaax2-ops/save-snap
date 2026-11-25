@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { clearHistory, HISTORY_EVENT, readHistory, type HistoryItem } from "@/lib/history";
+import { platformLabel, useLocale } from "@/lib/i18n";
 import { PLATFORM_META } from "@/lib/platforms";
 
 export function DownloadHistory() {
+  const { locale, copy } = useLocale();
   const [items, setItems] = useState<HistoryItem[]>([]);
 
   useEffect(() => {
@@ -26,7 +28,7 @@ export function DownloadHistory() {
           className="flex items-center gap-2 font-heading text-xl font-extrabold text-foreground"
         >
           <History className="h-5 w-5 text-primary" aria-hidden="true" />
-          آخر التحميلات
+          {copy.history.title}
         </h2>
         <button
           type="button"
@@ -37,7 +39,7 @@ export function DownloadHistory() {
           className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         >
           <Trash2 className="h-3.5 w-3.5" />
-          مسح
+          {copy.history.clear}
         </button>
       </div>
 
@@ -67,7 +69,7 @@ export function DownloadHistory() {
                 className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${PLATFORM_META[item.platform].badgeClass}`}
               >
                 <PlatformIcon platform={item.platform} className="h-3 w-3" />
-                {PLATFORM_META[item.platform].label}
+                {platformLabel(item.platform, locale)}
               </span>
               <p className="mt-1.5 line-clamp-2 text-xs leading-6 text-foreground">{item.title}</p>
             </div>
@@ -75,7 +77,7 @@ export function DownloadHistory() {
         ))}
       </ul>
       <p className="mt-3 text-center text-xs text-muted-foreground">
-        هذا السجل محفوظ في جهازك فقط ولا يُرسل إلى أي خادم.
+        {copy.history.note}
       </p>
     </section>
   );

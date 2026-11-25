@@ -4,7 +4,9 @@ import { Download } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { PlatformIcon } from "@/components/PlatformIcon";
+import { LocaleSwitcher } from "@/components/LocaleSwitcher";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { platformLabel, useLocale } from "@/lib/i18n";
 import { PLATFORM_META, type Platform } from "@/lib/platforms";
 
 // روابط الأدوات المنفصلة (كل منصة لها صفحة خاصة لتحسين الأرشفة في جوجل).
@@ -16,6 +18,7 @@ export const TOOL_LINKS: Array<{ platform: Platform; to: string }> = [
 ];
 
 export function SiteLayout({ children }: { children: ReactNode }) {
+  const { locale, copy } = useLocale();
   return (
     <div className="min-h-screen bg-background font-body">
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur">
@@ -24,10 +27,10 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <Download className="h-5 w-5" />
             </span>
-            سناب سيف
+            {copy.site.brand}
           </Link>
 
-          <nav aria-label="أدوات التحميل" className="order-3 w-full sm:order-2 sm:w-auto">
+          <nav aria-label={copy.site.navLabel} className="order-3 w-full sm:order-2 sm:w-auto">
             <ul className="flex flex-wrap items-center justify-center gap-1.5">
               {TOOL_LINKS.map(({ platform, to }) => (
                 <li key={platform}>
@@ -36,14 +39,15 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                     className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors duration-300 hover:bg-accent hover:text-foreground [&.active]:bg-accent [&.active]:text-foreground"
                   >
                     <PlatformIcon platform={platform} className="h-4 w-4" />
-                    {PLATFORM_META[platform].label}
+                    {platformLabel(platform, locale)}
                   </Link>
                 </li>
               ))}
             </ul>
           </nav>
 
-          <div className="order-2 sm:order-3">
+          <div className="order-2 flex items-center gap-2 sm:order-3">
+            <LocaleSwitcher />
             <ThemeToggle />
           </div>
         </div>
@@ -53,26 +57,25 @@ export function SiteLayout({ children }: { children: ReactNode }) {
 
       <footer className="border-t border-border bg-muted/30">
         <div className="mx-auto max-w-5xl px-4 py-8 text-center text-sm text-muted-foreground">
-          <p className="font-bold text-foreground">سناب سيف — أداة تحميل فيديوهات مجانية</p>
-          <ul className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs">
+          <p className="font-bold text-foreground">{copy.site.footerTitle}</p>
+          <ul aria-label={copy.site.footerNav} className="mt-4 flex flex-wrap items-center justify-center gap-3 text-xs">
             <li>
               <Link to="/" className="hover:text-foreground">
-                الرئيسية
+                {copy.site.home}
               </Link>
             </li>
             {TOOL_LINKS.map(({ platform, to }) => (
               <li key={platform}>
                 <Link to={to} className="hover:text-foreground">
-                  تحميل {PLATFORM_META[platform].label}
+                  {copy.site.downloadPrefix}{platformLabel(platform, locale)}
                 </Link>
               </li>
             ))}
           </ul>
           <p className="mx-auto mt-4 max-w-2xl leading-7">
-            هذا الموقع غير تابع لأي من المنصات المذكورة. استخدم الأداة للمحتوى الذي تملكه أو المسموح لك
-            باستخدامه، واحترم حقوق النشر وشروط استخدام كل منصة.
+            {copy.site.disclaimer}
           </p>
-          <p className="mt-4 text-xs">© {new Date().getFullYear()} جميع الحقوق محفوظة.</p>
+          <p className="mt-4 text-xs">© {new Date().getFullYear()} {copy.site.copyright}</p>
         </div>
       </footer>
     </div>

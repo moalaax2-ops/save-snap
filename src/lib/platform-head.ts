@@ -1,16 +1,18 @@
 // بناء وسوم الرأس (عنوان/وصف/سكيما) لصفحات المنصات.
 import type { PlatformPageContent } from "./platform-pages";
+import type { Locale } from "./locale";
 
 // الرابط المطلق للموقع: يُستخدم في canonical و og:url ليثبت لجوجل صفحة المصدر.
 export const SITE_URL = "https://snapsav.xyz";
 
-export function buildPlatformHead(content: PlatformPageContent) {
+export function buildPlatformHead(content: PlatformPageContent, locale: Locale) {
+  const text = locale === "en" ? content.en : content;
   const absoluteUrl = `${SITE_URL}${content.path}`;
 
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: content.faq.map((item) => ({
+    mainEntity: text.faq.map((item) => ({
       "@type": "Question",
       name: item.question,
       acceptedAnswer: { "@type": "Answer", text: item.answer },
@@ -20,8 +22,8 @@ export function buildPlatformHead(content: PlatformPageContent) {
   const howTo = {
     "@context": "https://schema.org",
     "@type": "HowTo",
-    name: content.h1,
-    step: content.steps.map((step, index) => ({
+    name: text.h1,
+    step: text.steps.map((step, index) => ({
       "@type": "HowToStep",
       position: index + 1,
       text: step,
@@ -30,17 +32,17 @@ export function buildPlatformHead(content: PlatformPageContent) {
 
   return {
     meta: [
-      { title: content.title },
-      { name: "description", content: content.description },
-      { name: "keywords", content: content.keywords },
-      { property: "og:title", content: content.title },
-      { property: "og:description", content: content.description },
+      { title: text.title },
+      { name: "description", content: text.description },
+      { name: "keywords", content: text.keywords },
+      { property: "og:title", content: text.title },
+      { property: "og:description", content: text.description },
       { property: "og:type", content: "website" },
-      { property: "og:locale", content: "ar_AR" },
+      { property: "og:locale", content: locale === "ar" ? "ar_AR" : "en_US" },
       { property: "og:url", content: absoluteUrl },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: content.title },
-      { name: "twitter:description", content: content.description },
+      { name: "twitter:title", content: text.title },
+      { name: "twitter:description", content: text.description },
     ],
     links: [{ rel: "canonical", href: absoluteUrl }],
     scripts: [
