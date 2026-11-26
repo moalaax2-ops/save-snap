@@ -111,7 +111,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 // سكربت مبكر يضبط المظهر واللغة المحفوظة قبل ظهور الصفحة.
-const THEME_SCRIPT = `try{var t=localStorage.getItem('sv-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}var c=document.cookie.split('; ').find(function(x){return x.indexOf('sv-locale=')===0||x.indexOf('sv-auto-locale=')===0});var l=c?c.substring(c.indexOf('=')+1):localStorage.getItem('sv-locale');if(l!=='ar'&&l!=='en')l=(navigator.language||'en').toLowerCase().startsWith('ar')?'ar':'en';document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr'}catch(e){}`;
+const THEME_SCRIPT = `try{var t=localStorage.getItem('sv-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}var cookies=document.cookie.split('; ');var a=cookies.find(function(x){return x.indexOf('sv-locale=')===0});var b=cookies.find(function(x){return x.indexOf('sv-auto-locale=')===0});var l=a?a.substring(a.indexOf('=')+1):b?b.substring(b.indexOf('=')+1):localStorage.getItem('sv-locale');if(l!=='ar'&&l!=='en')l=(navigator.language||'en').toLowerCase().startsWith('ar')?'ar':'en';document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr'}catch(e){}`;
 
 function RootShell({ children }: { children: ReactNode }) {
   return (

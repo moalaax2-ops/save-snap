@@ -28,9 +28,9 @@ export function resolveVisitorLocale({
   countryCode,
   acceptLanguage,
 }: {
-  savedLocale?: string | null;
-  countryCode?: string | null;
-  acceptLanguage?: string | null;
+  savedLocale?: string | null | undefined;
+  countryCode?: string | null | undefined;
+  acceptLanguage?: string | null | undefined;
 }): Locale {
   if (isLocale(savedLocale)) return savedLocale;
 

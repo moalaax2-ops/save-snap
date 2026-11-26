@@ -28,7 +28,7 @@ export function LocaleSwitcher() {
           <span>{locale === "ar" ? "AR" : "EN"}</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" dir={locale === "ar" ? "rtl" : "ltr"} className="min-w-60">
+      <DropdownMenuContent align="end" className="min-w-60">
         <DropdownMenuLabel>{copy.language.menu}</DropdownMenuLabel>
         <DropdownMenuItem onSelect={resetAutomaticLocale}>
           <RotateCcw className="h-4 w-4" aria-hidden="true" />
