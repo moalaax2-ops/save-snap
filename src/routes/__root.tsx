@@ -83,6 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "google-site-verification", content: "-26HON80qBnPI6mK7W1BfLzTyKtJIZX1EzIPmlgO1hg" },
       // حماية: عدم تسريب الروابط الكاملة للمواقع الخارجية.
       { name: "referrer", content: "strict-origin-when-cross-origin" },
       { property: "og:site_name", content: "سناب سيف" },
