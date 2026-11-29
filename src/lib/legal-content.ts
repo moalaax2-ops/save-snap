@@ -1,5 +1,9 @@
 import type { Locale } from "@/lib/locale";
 
+// البريد الرسمي للتواصل — غيّره هنا فقط وسيتحدث في كل الصفحات القانونية.
+// تأكد أن هذا البريد موجود فعلاً ويستقبل الرسائل قبل النشر.
+export const CONTACT_EMAIL = "contact@snapsav.xyz";
+
 export type LegalPageSlug = "privacy" | "terms" | "dmca" | "contact" | "about";
 
 export type LegalSection = {
@@ -461,7 +465,11 @@ export const LEGAL_PAGES: Record<Locale, Record<LegalPageSlug, LegalPageContent>
 };
 
 export function getLegalPageContent(page: LegalPageSlug, locale: Locale): LegalPageContent {
-  return LEGAL_PAGES[locale][page];
+  // استبدال [CONTACT_EMAIL] بالبريد الرسمي في كل النصوص، عربي وإنجليزي.
+  const raw = LEGAL_PAGES[locale][page];
+  return JSON.parse(
+    JSON.stringify(raw).replaceAll("[CONTACT_EMAIL]", CONTACT_EMAIL),
+  ) as LegalPageContent;
 }
 
 export function buildLegalPageHead(page: LegalPageSlug, locale: Locale) {
@@ -480,6 +488,11 @@ export function buildLegalPageHead(page: LegalPageSlug, locale: Locale) {
       { name: "twitter:title", content: content.title },
       { name: "twitter:description", content: content.description },
     ],
-    links: [{ rel: "canonical", href: canonicalUrl }],
+    links: [
+      { rel: "canonical", href: canonicalUrl },
+      { rel: "alternate", hreflang: "ar", href: canonicalUrl },
+      { rel: "alternate", hreflang: "en", href: canonicalUrl },
+      { rel: "alternate", hreflang: "x-default", href: canonicalUrl },
+    ],
   };
 }
