@@ -1,7 +1,7 @@
 // وحدة تيك توك: نطلب دائماً النسخة بدون علامة مائية.
 // نبدأ بخدمة مجانية بلا مفتاح (tikwm) ثم نعود لمزوّدي RapidAPI عند الحاجة.
 import type { DownloadLink, ExtractResult } from "../platforms";
-import { ExtractionError, extractFromProviders, firstString, type Provider } from "./rapidapi.server";
+import { ExtractionError, extractFromProApi, extractFromProviders, firstString, type Provider } from "./rapidapi.server";
 
 // مزوّدو RapidAPI الاحتياطيون — يكفي الاشتراك في واحد منهم.
 const PROVIDERS: Provider[] = [
@@ -66,7 +66,10 @@ async function tryTikwm(rawUrl: string) {
 }
 
 export async function extractTiktok(rawUrl: string): Promise<ExtractResult> {
-  const parsed = (await tryTikwm(rawUrl)) ?? (await extractFromProviders(PROVIDERS, rawUrl));
+  const parsed =
+    (await tryTikwm(rawUrl)) ??
+    (await extractFromProviders(PROVIDERS, rawUrl)) ??
+    (await extractFromProApi(rawUrl));
 
   if (!parsed || parsed.links.length === 0) {
     throw new ExtractionError("لم يتم العثور على روابط تحميل لهذا الفيديو.", 404);
