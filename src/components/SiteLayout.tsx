@@ -25,6 +25,22 @@ const LEGAL_LINKS = [
   { to: "/dmca", label: { ar: "حقوق النشر وDMCA", en: "Copyright / DMCA" } },
 ] as const;
 
+// روابط الأدلة — نفس ستايل روابط الفوتر، لإعطاء صفحات Guides روابط داخلية.
+const GUIDE_LINKS = [
+  {
+    to: "/guides/download-tiktok-without-watermark",
+    label: { ar: "تحميل تيك توك بدون علامة مائية", en: "TikTok without watermark" },
+  },
+  {
+    to: "/guides/download-instagram-reels",
+    label: { ar: "تحميل ريلز انستجرام", en: "Download Instagram Reels" },
+  },
+  {
+    to: "/guides/youtube-to-mp3",
+    label: { ar: "تحويل يوتيوب إلى MP3", en: "YouTube to MP3" },
+  },
+] as const;
+
 export function SiteLayout({ children }: { children: ReactNode }) {
   const { locale, copy } = useLocale();
   return (
@@ -80,6 +96,13 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               </li>
             ))}
             {LEGAL_LINKS.map(({ to, label }) => (
+              <li key={to}>
+                <Link to={to} className="hover:text-foreground">
+                  {label[locale]}
+                </Link>
+              </li>
+            ))}
+            {GUIDE_LINKS.map(({ to, label }) => (
               <li key={to}>
                 <Link to={to} className="hover:text-foreground">
                   {label[locale]}
