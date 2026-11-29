@@ -1,7 +1,7 @@
 // وحدة إنستجرام: ريلز ومنشورات وستوريز (العامة فقط).
 // نجرّب عدة مزوّدين بالترتيب — يكفي الاشتراك في واحد منهم على RapidAPI.
 import type { ExtractResult } from "../platforms";
-import { ExtractionError, extractFromProviders, firstString, type Provider } from "./rapidapi.server";
+import { ExtractionError, extractFromProApi, extractFromProviders, firstString, type Provider } from "./rapidapi.server";
 
 const PROVIDERS: Provider[] = [
   {
@@ -26,7 +26,8 @@ const PROVIDERS: Provider[] = [
 ];
 
 export async function extractInstagram(rawUrl: string): Promise<ExtractResult> {
-  const parsed = await extractFromProviders(PROVIDERS, rawUrl);
+  const parsed =
+    (await extractFromProviders(PROVIDERS, rawUrl)) ?? (await extractFromProApi(rawUrl));
 
   if (!parsed || parsed.links.length === 0) {
     throw new ExtractionError("تعذر جلب هذا المنشور، تأكد أن الحساب عام.", 404);
