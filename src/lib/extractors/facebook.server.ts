@@ -1,6 +1,6 @@
 // وحدة فيسبوك: تدعم الفيديوهات العادية والريلز وروابط fb.watch.
 import type { ExtractResult } from "../platforms";
-import { ExtractionError, extractFromProviders, firstString, type Provider } from "./rapidapi.server";
+import { ExtractionError, extractFromProApi, extractFromProviders, firstString, type Provider } from "./rapidapi.server";
 
 const PROVIDERS: Provider[] = [
   {
@@ -18,7 +18,8 @@ const PROVIDERS: Provider[] = [
 ];
 
 export async function extractFacebook(rawUrl: string): Promise<ExtractResult> {
-  const parsed = await extractFromProviders(PROVIDERS, rawUrl);
+  const parsed =
+    (await extractFromProviders(PROVIDERS, rawUrl)) ?? (await extractFromProApi(rawUrl));
 
   if (!parsed || parsed.links.length === 0) {
     throw new ExtractionError("تعذر جلب هذا الفيديو، تأكد أن المنشور عام وأن الرابط صحيح.", 404);
