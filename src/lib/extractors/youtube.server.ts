@@ -3,6 +3,7 @@
 import type { DownloadLink, ExtractResult } from "../platforms";
 import {
   ExtractionError,
+  extractFromProApi,
   extractFromProviders,
   firstString,
   parseAnyVideoResponse,
@@ -110,6 +111,16 @@ export async function extractYoutube(rawUrl: string): Promise<ExtractResult> {
   // 4) مزوّدون احتياطيون لو لم ينجح الأساسي.
   if (links.length === 0) {
     const parsed = await extractFromProviders(FALLBACK_PROVIDERS, rawUrl);
+    if (parsed) {
+      title ??= parsed.title;
+      thumbnail ??= parsed.thumbnail;
+      links.push(...parsed.links);
+    }
+  }
+
+  // 5) البديل الموحّد (Social Media Downloader API Pro) كملاذ أخير.
+  if (links.length === 0) {
+    const parsed = await extractFromProApi(rawUrl);
     if (parsed) {
       title ??= parsed.title;
       thumbnail ??= parsed.thumbnail;
