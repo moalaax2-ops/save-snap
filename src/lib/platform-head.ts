@@ -44,7 +44,14 @@ export function buildPlatformHead(content: PlatformPageContent, locale: Locale) 
       { name: "twitter:title", content: text.title },
       { name: "twitter:description", content: text.description },
     ],
-    links: [{ rel: "canonical", href: absoluteUrl }],
+    links: [
+      { rel: "canonical", href: absoluteUrl },
+      // نفس الصفحة بلغتين (اللغة تُختار عبر الكوكي/المتصفح، والرابط واحد):
+      // hreflang يخبر جوجل أن الصفحة لها نسخة عربية وإنجليزية.
+      { rel: "alternate", hreflang: "ar", href: absoluteUrl },
+      { rel: "alternate", hreflang: "en", href: absoluteUrl },
+      { rel: "alternate", hreflang: "x-default", href: absoluteUrl },
+    ],
     scripts: [
       { type: "application/ld+json", children: JSON.stringify(faqSchema) },
       { type: "application/ld+json", children: JSON.stringify(howTo) },
