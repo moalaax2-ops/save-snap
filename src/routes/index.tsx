@@ -37,7 +37,8 @@ export const Route = createFileRoute("/")({
       inLanguage: locale,
       description: home.description,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      aggregateRating: { "@type": "AggregateRating", ratingValue: "4.8", ratingCount: "1284" },
+      // ملاحظة: لا نضع aggregateRating لأن تقييم 4.8/1284 لم يكن موثّقاً
+      // بمصدر تقييمات حقيقي، وجوجل قد يعتبره تضليلاً.
     };
 
     return {
@@ -54,7 +55,12 @@ export const Route = createFileRoute("/")({
         { name: "twitter:title", content: home.title },
         { name: "twitter:description", content: home.description },
       ],
-      links: [{ rel: "canonical", href: "https://snapsav.xyz/" }],
+      links: [
+        { rel: "canonical", href: "https://snapsav.xyz/" },
+        { rel: "alternate", hreflang: "ar", href: "https://snapsav.xyz/" },
+        { rel: "alternate", hreflang: "en", href: "https://snapsav.xyz/" },
+        { rel: "alternate", hreflang: "x-default", href: "https://snapsav.xyz/" },
+      ],
       scripts: [
         { type: "application/ld+json", children: JSON.stringify(faqSchema) },
         { type: "application/ld+json", children: JSON.stringify(appSchema) },
