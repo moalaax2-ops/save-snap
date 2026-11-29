@@ -78,6 +78,37 @@ function statusOf(status: number): number {
   return 502;
 }
 
+// ─────────────────────────────────────────────────────────────
+// المزوّد الاحتياطي الموحّد: Social Media Downloader API Pro
+// GET https://social-media-downloader-api-pro.p.rapidapi.com/extract?url=<video_url>
+// (موثّق رسمياً على RapidAPI بتاريخ 2026-11-29: كل نقاط النهاية GET،
+// وتبويب Body معطّل في /extract — لا يوجد جسم JSON. النسخة السابقة من
+// هذا الملف كانت تستدعي POST /extract خطأً، فلم يكن البديل ليعمل.)
+// يُستدعى أخيراً فقط، بعد فشل كل مزوّدي المنصة، حتى لا يستهلك
+// رصيد الباقة المجانية إلا عند الحاجة. يحتاج نفس مفتاح RAPIDAPI_KEY
+// وأن يكون المفتاح مشتركاً (Subscribe) في هذه الخدمة على RapidAPI.
+// ─────────────────────────────────────────────────────────────
+const PRO_HOST = "social-media-downloader-api-pro.p.rapidapi.com";
+
+export async function extractFromProApi(rawUrl: string): Promise<{
+  links: DownloadLink[];
+  title: string | undefined;
+  thumbnail: string | undefined;
+} | null> {
+  try {
+    const data = await rapidApiGet<unknown>(PRO_HOST, "/extract", { url: rawUrl });
+    const parsed = parseAnyVideoResponse(data);
+    return parsed.links.length > 0 ? parsed : null;
+  } catch (error) {
+    const err = error as ExtractionError;
+    if (err?.status === 503) throw err; // لا يوجد مفتاح أصلاً.
+    // أي فشل آخر هنا يعني فقط أن البديل الموحّد غير متاح؛ نعيد null
+    // ليُظهر المتصل رسالة الخطأ العامة، دون كسر باقي التدفق.
+    console.error("فشل المزوّد الاحتياطي الموحّد:", error);
+    return null;
+  }
+}
+
 function mapStatusMessage(status: number, host: string): string {
   if (status === 401 || status === 403) {
     return `مفتاح RapidAPI غير مشترك في خدمة «${host}». افتح صفحة الخدمة على RapidAPI واضغط Subscribe (الباقة المجانية تكفي).`;
