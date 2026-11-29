@@ -11,3 +11,6 @@
 
 ## Localization
 - Keep locale selection request-aware on the server and persist manual choices in both a cookie and local storage so SSR, metadata, and the browser stay aligned.
+
+## Informational pages
+- Keep legal and informational content as static routes under `src/routes`, share their localized rendering, and maintain sitemap entries in `public/sitemap.xml` because this project has no router-derived sitemap generator.

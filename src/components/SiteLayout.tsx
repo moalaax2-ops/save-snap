@@ -17,6 +17,14 @@ export const TOOL_LINKS: Array<{ platform: Platform; to: string }> = [
   { platform: "facebook", to: "/facebook" },
 ];
 
+const LEGAL_LINKS = [
+  { to: "/about", label: { ar: "عن سناب سيف", en: "About" } },
+  { to: "/contact", label: { ar: "تواصل معنا", en: "Contact" } },
+  { to: "/privacy", label: { ar: "الخصوصية", en: "Privacy" } },
+  { to: "/terms", label: { ar: "الشروط", en: "Terms" } },
+  { to: "/dmca", label: { ar: "حقوق النشر وDMCA", en: "Copyright / DMCA" } },
+] as const;
+
 export function SiteLayout({ children }: { children: ReactNode }) {
   const { locale, copy } = useLocale();
   return (
@@ -68,6 +76,13 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               <li key={platform}>
                 <Link to={to} className="hover:text-foreground">
                   {copy.site.downloadPrefix}{platformLabel(platform, locale)}
+                </Link>
+              </li>
+            ))}
+            {LEGAL_LINKS.map(({ to, label }) => (
+              <li key={to}>
+                <Link to={to} className="hover:text-foreground">
+                  {label[locale]}
                 </Link>
               </li>
             ))}
