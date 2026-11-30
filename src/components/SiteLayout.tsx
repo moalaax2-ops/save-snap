@@ -39,6 +39,10 @@ const GUIDE_LINKS = [
     to: "/guides/youtube-to-mp3",
     label: { ar: "تحويل يوتيوب إلى MP3", en: "YouTube to MP3" },
   },
+  {
+    to: "/guides/download-facebook-videos",
+    label: { ar: "تحميل فيديو فيسبوك", en: "Download Facebook videos" },
+  },
 ] as const;
 
 export function SiteLayout({ children }: { children: ReactNode }) {
