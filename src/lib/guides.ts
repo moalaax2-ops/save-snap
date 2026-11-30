@@ -432,6 +432,142 @@ export const GUIDE_PAGES: Record<string, GuideContent> = {
       ],
     },
   },
+  facebook: {
+    slug: "download-facebook-videos",
+    path: "/guides/download-facebook-videos",
+    tool: "facebook",
+    toolPath: "/facebook",
+    title: "تحميل فيديو فيسبوك — دليل خطوة بخطوة (هاتف وكمبيوتر) | سناب سيف",
+    description:
+      "تعلم كيف تحمل فيديو فيسبوك والريلز من المنشورات العامة بجودة عالية. خطوات سريعة على الهاتف والكمبيوتر، بدون برامج وبدون تسجيل دخول.",
+    keywords:
+      "تحميل فيديو فيسبوك, تنزيل فيديو من فيس بوك, حفظ ريلز فيسبوك, تحميل فيديو فيسبوك بدون برامج",
+    h1: "تحميل فيديو فيسبوك",
+    intro:
+      "فيسبوك لا يوفر زر حفظ مباشر للفيديو، والريلز والفيديوهات الطويلة كلها تحتاج نسخ الرابط أولاً. في هذا الدليل نشرح كيف تحمل فيديو فيسبوك من منشور عام بجودة عالية، وما الذي يمنع التحميل أحياناً.",
+    steps: [
+      "افتح فيسبوك واختر الفيديو أو الريلز الذي تريد حفظه.",
+      "اضغط زر المشاركة ثم «نسخ الرابط».",
+      "الصق الرابط في صندوق التحميل بالأعلى واضغط تحميل.",
+      "اختر الجودة المتاحة (HD عند ظهورها) واحفظ الفيديو.",
+      "على الهاتف، تجد الفيديو في مجلد التنزيلات أو في تطبيق «الملفات».",
+    ],
+    sections: [
+      {
+        heading: "ما الذي يمكن تحميله وما الذي لا يمكن؟",
+        paragraphs: [
+          "تعمل الأداة مع الفيديوهات والريلز من المنشورات العامة فقط. إذا كان المنشور خاصاً أو للأصدقاء فقط أو داخل مجموعة مغلقة، فلن تتوفر روابط التحميل.",
+          "لا نطلب تسجيل دخول فيسبوك أبداً، ولا يمكن لأي أداة صادقة أن تحمل من منشور خاص دون إذن صاحبه. أي موقع يدّعي ذلك يطلب بيانات حسابك، فتجنبه.",
+        ],
+      },
+      {
+        heading: "هل تعمل روابط fb.watch المختصرة؟",
+        paragraphs: [
+          "نعم. روابط fb.watch المختصرة تُفتح تلقائياً للوصول إلى الفيديو الأصلي قبل المعالجة. انسخ الرابط كما هو من زر المشاركة، ولا تحاول فك اختصاره بنفسك.",
+          "إذا فشل رابط مختصر، جرّب نسخ الرابط الكامل من المتصفح: افتح الفيديو على facebook.com من الكمبيوتر أو الهاتف، وانسخ الرابط من شريط العنوان.",
+        ],
+      },
+      {
+        heading: "تحميل فيديو فيسبوك على الهاتف",
+        paragraphs: [
+          "على الأندرويد يُحفظ الفيديو عادة في مجلد التنزيلات مباشرة، وتجده في تطبيق «الملفات» أو معرض الصور. على الآيفون يُحفظ في تطبيق «الملفات» أولاً، ثم تضغط زر المشاركة وتختار «حفظ الفيديو» لينتقل إلى ألبوم الصور.",
+          "إذا فُتح الفيديو في المتصفح بدلاً من حفظه، اضغط مطولاً على الفيديو واختر «تنزيل» أو «حفظ».",
+        ],
+      },
+      {
+        heading: "متى لا يعمل التحميل؟",
+        paragraphs: [
+          "إذا كان الفيديو محذوفاً أو المنشور خاصاً أو الفيديو مقيداً ببلد معين، فلن تتوفر روابط التحميل. كذلك قد يقيّد فيسبوك الوصول مؤقتاً عند الضغط الشديد؛ في هذه الحالة انتظر دقائق ثم أعد المحاولة.",
+          "تذكّر: حمّل فقط المحتوى الذي تملكه أو المسموح لك باستخدامه، واحترم حقوق صاحب الفيديو عند إعادة النشر.",
+        ],
+      },
+    ],
+    faq: [
+      {
+        question: "كيف أحمّل فيديو فيسبوك على الهاتف؟",
+        answer:
+          "انسخ رابط الفيديو من زر المشاركة داخل التطبيق، الصقه في الصندوق بالأعلى واضغط تحميل، وسيُحفظ الفيديو في ملف التنزيلات على جهازك.",
+      },
+      {
+        question: "هل يمكن تحميل فيديو من مجموعة مغلقة أو منشور خاص؟",
+        answer: "لا. الأداة تعمل فقط مع المنشورات العامة، ولا يمكنها الوصول لأي محتوى يتطلب تسجيل دخول أو عضوية في مجموعة مغلقة.",
+      },
+      {
+        question: "هل يعلم صاحب المنشور أنني حمّلت الفيديو؟",
+        answer: "لا، عملية التحميل لا تُرسل أي إشعار لصاحب المنشور.",
+      },
+      {
+        question: "هل تحميل فيديو فيسبوك مجاني؟",
+        answer: "نعم، الأداة مجانية وتعمل من المتصفح بدون حساب وبدون تثبيت أي برنامج.",
+      },
+    ],
+    en: {
+      title: "Download Facebook Videos — Step-by-Step Guide (Phone & Desktop) | SnapSave",
+      description:
+        "Learn how to download Facebook videos and Reels from public posts in high quality. Fast steps on phone and desktop, no app or sign-in.",
+      keywords:
+        "download Facebook video, save Facebook video, Facebook Reels downloader, download public Facebook video",
+      h1: "Download Facebook videos",
+      intro:
+        "Facebook offers no direct save button for videos, and both Reels and longer videos require copying the link first. This guide explains how to download a Facebook video from a public post in high quality, and what blocks a download.",
+      steps: [
+        "Open Facebook and choose the video or Reel you want to save.",
+        "Tap Share, then Copy link.",
+        "Paste the link in the download box above and select Download.",
+        "Choose an available quality (HD when it appears) and save the video.",
+        "On your phone, find the video in Downloads or in the Files app.",
+      ],
+      sections: [
+        {
+          heading: "What can be downloaded, and what cannot?",
+          paragraphs: [
+            "The tool works with videos and Reels from public posts only. If a post is private, friends-only, or inside a closed group, no download links will be available.",
+            "We never ask for your Facebook login, and no honest tool can download from a private post without the owner's permission. Any site that claims to do so is asking for your account details — avoid it.",
+          ],
+        },
+        {
+          heading: "Do short fb.watch links work?",
+          paragraphs: [
+            "Yes. Short fb.watch links are resolved automatically to the original video before processing. Copy the link as it comes from the Share button; you do not need to expand it yourself.",
+            "If a short link fails, try copying the full link from a browser: open the video on facebook.com on desktop or mobile and copy the address from the address bar.",
+          ],
+        },
+        {
+          heading: "Downloading Facebook videos on your phone",
+          paragraphs: [
+            "On Android, the video is usually saved straight to the Downloads folder, where you can find it in Files or your gallery. On iPhone, it is first saved in the Files app; tap Share and choose Save Video to move it to Photos.",
+            "If the video opens in the browser instead of downloading, press and hold it and choose Download or Save.",
+          ],
+        },
+        {
+          heading: "When does a download fail?",
+          paragraphs: [
+            "If the video was deleted, the post is private, or the video is restricted in your region, no download links will be available. Facebook may also limit access temporarily under heavy load; in that case wait a few minutes and try again.",
+            "Remember: download only content you own or are permitted to use, and respect the creator's rights when reposting.",
+          ],
+        },
+      ],
+      faq: [
+        {
+          question: "How do I download a Facebook video to my phone?",
+          answer:
+            "Copy the video link from the Share button in Facebook, paste it in the box above and select Download. The video is saved to your device's Downloads folder.",
+        },
+        {
+          question: "Can I download a video from a closed group or a private post?",
+          answer: "No. Only publicly accessible links are supported; content that requires signing in or membership in a closed group cannot be accessed.",
+        },
+        {
+          question: "Will the post owner know I downloaded the video?",
+          answer: "No, downloading does not send any notification to the post owner.",
+        },
+        {
+          question: "Is downloading Facebook videos free?",
+          answer: "Yes, the tool is free and works in your browser without an account or any app installation.",
+        },
+      ],
+    },
+  },
 };
 
 export function buildGuideHead(content: GuideContent, locale: Locale) {
